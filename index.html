@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Playground</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="logo"><i class="fa-solid fa-layer-group"></i> JSON Playground</span>
+        <div class="nav-icons">
+            <button class="active" id="feature-extract" onclick="showFeature('extract')" title="Template Matching Labels">
+                <i class="fa-solid fa-table-list"></i>
+            </button>
+            <button id="feature-all" onclick="showFeature('all')" title="Annotation Data">
+                <i class="fa-solid fa-file-lines"></i>
+            </button>
+            <button id="feature-hierarchy" onclick="showFeature('hierarchy')" title="JSON Escaper">
+                <i class="fa-solid fa-sitemap"></i>
+            </button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="panel-spacer"></div>
+        <!-- Feature 1 -->
+        <section class="feature-panel active" id="panel-extract">
+            <h1>Extract Template Matching Labels</h1>
+            <p>Select a JSON file to extract <b>Row Group</b> names and associated labels used for template matching.</p>
+            <div class="input-row">
+                <div class="file-upload-group">
+                    <label class="custom-file-input">
+                        <span class="custom-file-label" id="customFileLabel-extract">Choose File</span>
+                        <input type="file" id="jsonFileInput" accept=".json" onchange="updateFileName('extract')">
+                    </label>
+                    <span class="file-name" id="selectedFileName-extract"></span>
+                    <button class="remove-btn" id="removeFileBtn-extract" onclick="removeSelectedFile('extract')" style="display:none;" title="Remove File">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <button class="process-btn" id="processBtn-extract" onclick="handleProcessExtract()">Process File</button>
+            </div>
+            <div id="errorMessage-extract" class="error"></div>
+            <div class="table-container">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Row Group Name</th>
+                            <th>Start Label</th>
+                            <th>Second Label</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTable-extract"></tbody>
+                </table>
+            </div>
+        </section>
+        <!-- Feature 2 -->
+        <section class="feature-panel" id="panel-all">
+            <h1>Extract All Information From Annotation Metadata</h1>
+            <p>Select a JSON file to extract a table with <b>type, title, start label, end label, left labels, right labels, form recognizer key</b> for all items present in the JSON.</p>
+            <div class="input-row">
+                <div class="file-upload-group">
+                    <label class="custom-file-input">
+                        <span class="custom-file-label" id="customFileLabel-all">Choose File</span>
+                        <input type="file" id="jsonFileInputAll" accept=".json" onchange="updateFileName('all')">
+                    </label>
+                    <span class="file-name" id="selectedFileName-all"></span>
+                    <button class="remove-btn" id="removeFileBtn-all" onclick="removeSelectedFile('all')" style="display:none;" title="Remove File">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <button class="process-btn" id="processBtn-all" onclick="handleProcessAll()">Process File</button>
+            </div>
+            <div id="errorMessage-all" class="error"></div>
+            <div style="width:100%; display:flex; justify-content:flex-end; align-items:center; margin-bottom:2px;">
+                <button id="exportExcelIcon" class="icon-btn small-icon" title="Export to Excel" onclick="exportTableToExcel('resultsTable-all')">
+                    <i class="fa-solid fa-file-excel"></i>
+                </button>
+            </div>
+            <div class="table-container">
+                <div class="table-body-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Title</th>
+                                <th>Start Label</th>
+                                <th>End Label</th>
+                                <th>Left Labels</th>
+                                <th>Right Labels</th>
+                                <th>Form Recognizer Key</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable-all"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- Feature 3: Hierarchy Viewer -->
+        <section class="feature-panel" id="panel-hierarchy">
+            <h1>Form Recognizer Escaper</h1>
+            <p>Upload or paste your Form Recognizer JSON response. Click <b>Visualize</b> to see the structure.</p>
+            <div class="input-row" id="hierarchyInputRow">
+                <div class="file-upload-group">
+                    <label class="custom-file-input">
+                        <span class="custom-file-label" id="customFileLabel-hierarchy">Choose File</span>
+                        <input type="file" id="jsonFileInputHierarchy" accept=".json" onchange="updateFileName('hierarchy');">
+                    </label>
+                    <span class="file-name" id="selectedFileName-hierarchy"></span>
+                    <button class="remove-btn" id="removeFileBtn-hierarchy" onclick="removeSelectedFile('hierarchy')" style="display:none;" title="Remove File">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <span style="margin:0 12px;">or</span>
+                <textarea id="jsonHierarchyInput" rows="4" style="width:40%;max-width:400px;" placeholder="Paste Form Recognizer JSON here"></textarea>
+                <button class="process-btn" id="processBtn-hierarchy" onclick="handleProcessHierarchy()">Visualize</button>
+            </div>
+            <div id="errorMessage-hierarchy" class="error"></div>
+            <div style="width:100%; display:flex; justify-content:flex-end; align-items:center; margin-bottom:2px;">
+                <button id="copyJsonIcon" class="icon-btn small-icon" title="Copy JSON" onclick="copyHierarchyJson()">
+                    <i class="fa-solid fa-copy"></i>
+                </button>
+            </div>
+            <div id="hierarchyContainer" class="tree-container" style="margin-top:24px;max-height:400px;overflow:auto;"></div>
+        </section>
+    </div>
+    <div class="footer">
+        &copy; 2025 JSON Dashboard. All rights reserved.
+    </div>
+    <!-- Spinner overlay -->
+    <div id="spinnerOverlay" class="spinner-overlay" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
